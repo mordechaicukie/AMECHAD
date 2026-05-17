@@ -13,6 +13,7 @@ export function Navbar() {
     { href: "/chavrusa", label: "Find a Chavrusa" },
     { href: "/chavrusa/chayalim", label: "For Chayalim" },
     { href: "/chayalim-resources", label: "Resources" },
+    { href: "/lone-soldiers", label: "Lone Soldiers" },
   ];
 
   return (

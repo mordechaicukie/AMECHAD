@@ -8,6 +8,7 @@ import TorasEretzYisrael from "@/pages/TorasEretzYisrael";
 import Chavrusa from "@/pages/Chavrusa";
 import Chayalim from "@/pages/Chayalim";
 import ChayalimResources from "@/pages/ChayalimResources";
+import LoneSoldiers from "@/pages/LoneSoldiers";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/chavrusa" component={Chavrusa} />
       <Route path="/chavrusa/chayalim" component={Chayalim} />
       <Route path="/chayalim-resources" component={ChayalimResources} />
+      <Route path="/lone-soldiers" component={LoneSoldiers} />
       <Route component={NotFound} />
     </Switch>
   );
