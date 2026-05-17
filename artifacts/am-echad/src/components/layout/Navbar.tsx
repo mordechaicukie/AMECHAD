@@ -12,6 +12,7 @@ export function Navbar() {
     { href: "/toras-eretz-yisrael", label: "Toras Eretz Yisrael" },
     { href: "/chavrusa", label: "Find a Chavrusa" },
     { href: "/chavrusa/chayalim", label: "For Chayalim" },
+    { href: "/chayalim-resources", label: "Resources" },
   ];
 
   return (

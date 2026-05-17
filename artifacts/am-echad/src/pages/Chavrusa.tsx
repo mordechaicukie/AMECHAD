@@ -69,7 +69,7 @@ export default function Chavrusa() {
       onError: (error) => {
         toast({
           title: "Submission failed",
-          description: error.error || "An error occurred. Please try again.",
+          description: "An error occurred. Please try again.",
           variant: "destructive",
         });
       }
