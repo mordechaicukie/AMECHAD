@@ -6,26 +6,25 @@ import { Button } from "@/components/ui/button";
 function AmEchadLogo({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 36 36"
+      viewBox="0 0 32 38"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      {/* Star of David — two interlocking triangles */}
-      <polygon
-        points="18,3 32,27 4,27"
+      {/* Outer flame */}
+      <path
+        d="M16 35 C7 30 3 22 5 14 C7 7 11 3 16 1 C21 3 25 7 27 14 C29 22 25 30 16 35Z"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth="1.8"
         strokeLinejoin="round"
         fill="none"
       />
-      <polygon
-        points="18,33 32,9 4,9"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-        fill="none"
+      {/* Inner flame teardrop */}
+      <path
+        d="M16 29 C12 25 11 20 13 16 C14 13 15 11 16 9 C17 11 18 13 19 16 C21 20 20 25 16 29Z"
+        fill="currentColor"
+        opacity="0.7"
       />
     </svg>
   );
