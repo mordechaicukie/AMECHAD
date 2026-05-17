@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Am Echad API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: chavrusa
+    description: Chavrusa matching operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,70 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /chavrusa/requests:
+    post:
+      operationId: createChavrusa
+      tags: [chavrusa]
+      summary: Submit a chavrusa request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChavrusaInput"
+      responses:
+        "201":
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chavrusa"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chavrusa/chayalim:
+    post:
+      operationId: createChayalim
+      tags: [chavrusa]
+      summary: Submit a soldier chavrusa request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChayalimInput"
+      responses:
+        "201":
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chavrusa"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chavrusa/stats:
+    get:
+      operationId: getChavrusaStats
+      tags: [chavrusa]
+      summary: Get chavrusa program stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChavrusaStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +100,122 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Chavrusa:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        location:
+          type: string
+        tradition:
+          type: string
+        topics:
+          type: array
+          items:
+            type: string
+        availability:
+          type: string
+        type:
+          type: string
+          enum: [regular, chayalim]
+        unit:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - location
+        - tradition
+        - topics
+        - availability
+        - type
+        - createdAt
+
+    ChavrusaInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          minLength: 1
+        location:
+          type: string
+          minLength: 1
+        tradition:
+          type: string
+          minLength: 1
+        topics:
+          type: array
+          items:
+            type: string
+        availability:
+          type: string
+          minLength: 1
+        message:
+          type: string
+      required:
+        - name
+        - email
+        - location
+        - tradition
+        - topics
+        - availability
+
+    ChayalimInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          minLength: 1
+        unit:
+          type: string
+        topics:
+          type: array
+          items:
+            type: string
+        availability:
+          type: string
+          minLength: 1
+        message:
+          type: string
+      required:
+        - name
+        - email
+        - topics
+        - availability
+
+    ChavrusaStats:
+      type: object
+      properties:
+        totalPairs:
+          type: integer
+        soldiersConnected:
+          type: integer
+        countries:
+          type: integer
+        traditions:
+          type: integer
+      required:
+        - totalPairs
+        - soldiersConnected
+        - countries
+        - traditions
