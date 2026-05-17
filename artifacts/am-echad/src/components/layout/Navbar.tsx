@@ -3,6 +3,34 @@ import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
+function AmEchadLogo({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 36 36"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Star of David — two interlocking triangles */}
+      <polygon
+        points="18,3 32,27 4,27"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <polygon
+        points="18,33 32,9 4,9"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </svg>
+  );
+}
+
 export function Navbar() {
   const [location] = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -20,11 +48,22 @@ export function Navbar() {
     <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4 sm:px-8">
         <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Link href="/" className="flex items-center space-x-2">
-              <span className="font-serif text-xl font-bold tracking-tight text-primary">Am Echad</span>
-            </Link>
-          </div>
+
+          {/* Logo + Wordmark */}
+          <Link href="/" className="flex items-center gap-2.5 group" data-testid="link-home-logo">
+            <AmEchadLogo className="h-8 w-8 text-primary transition-opacity group-hover:opacity-80" />
+            <div className="flex flex-col leading-none">
+              <span className="font-serif text-base font-bold tracking-tight text-primary">
+                Am Echad
+              </span>
+              <span
+                className="text-xs text-primary/70 tracking-wide"
+                style={{ fontFamily: "'EB Garamond', Georgia, serif", direction: "rtl" }}
+              >
+                עם אחד
+              </span>
+            </div>
+          </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex md:items-center md:space-x-6">
@@ -49,6 +88,7 @@ export function Navbar() {
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="inline-flex items-center justify-center p-2 rounded-md text-foreground hover:bg-accent hover:text-accent-foreground focus:outline-none"
+              data-testid="button-mobile-menu"
             >
               {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
