@@ -18,13 +18,14 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TopicsMultiSelect } from "@/components/ui/topics-multi-select";
 import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name is required"),
   email: z.string().email("Invalid email address"),
   unit: z.string().optional(),
-  topicsString: z.string().min(2, "Please specify topics of interest"),
+  topics: z.array(z.string()).min(1, "Please select at least one topic"),
   availability: z.string().min(2, "Please specify your availability"),
   message: z.string().optional(),
 });
@@ -40,21 +41,19 @@ export default function Chayalim() {
       name: "",
       email: "",
       unit: "",
-      topicsString: "",
+      topics: [],
       availability: "",
       message: "",
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const topics = values.topicsString.split(",").map(t => t.trim()).filter(Boolean);
-    
     createChayalim.mutate({
       data: {
         name: values.name,
         email: values.email,
         unit: values.unit,
-        topics,
+        topics: values.topics,
         availability: values.availability,
         message: values.message,
       }
@@ -62,7 +61,7 @@ export default function Chayalim() {
       onSuccess: () => {
         setIsSuccess(true);
       },
-      onError: (error) => {
+      onError: () => {
         toast({
           title: "Submission failed",
           description: "An error occurred. Please try again.",
@@ -96,129 +95,149 @@ export default function Chayalim() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] py-12 px-4 flex justify-center bg-primary/5">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-2xl w-full"
-      >
-        <div className="text-center mb-10">
-          <Shield className="w-12 h-12 mx-auto text-primary mb-4" />
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">Torah Study for Chayalim</h1>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+    <div className="min-h-screen bg-background">
+      {/* Hero */}
+      <div className="bg-[#1a4731] text-white">
+        <div className="max-w-2xl mx-auto px-6 py-12 text-center">
+          <p className="text-[#c9a84c] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            For Chayalim
+          </p>
+          <h1 className="font-serif text-4xl font-semibold mb-3">Torah Study for Soldiers</h1>
+          <p className="text-[#a8c5a0] text-base leading-relaxed">
             Diaspora Jews are waiting to learn with you. We understand your schedule is unpredictable — we will find someone flexible who honors your service.
           </p>
         </div>
+      </div>
 
-        <Card className="bg-card border-primary/20 shadow-md">
-          <CardHeader className="bg-primary/5 border-b border-primary/10 pb-6">
-            <CardTitle className="text-primary">Soldier Registration</CardTitle>
-            <CardDescription className="text-foreground/70">Secure and confidential. Only your first name and study preferences will be shared with your matched partner.</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="py-12 px-4 flex justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="max-w-2xl w-full"
+        >
+          <Card className="bg-card border-primary/20 shadow-md">
+            <CardHeader className="bg-primary/5 border-b border-primary/10 pb-6">
+              <div className="flex items-center gap-3 mb-1">
+                <Shield className="w-5 h-5 text-primary" />
+                <CardTitle className="text-primary">Soldier Registration</CardTitle>
+              </div>
+              <CardDescription className="text-foreground/70">
+                Secure and confidential. Only your first name and study preferences will be shared with your matched partner.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Name or Nickname</FormLabel>
+                          <FormControl>
+                            <Input data-testid="input-name" placeholder="David" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email or WhatsApp Number</FormLabel>
+                          <FormControl>
+                            <Input data-testid="input-email" placeholder="Contact method" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
                   <FormField
                     control={form.control}
-                    name="name"
+                    name="unit"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Name or Nickname</FormLabel>
+                        <FormLabel>Unit (Optional)</FormLabel>
                         <FormControl>
-                          <Input placeholder="David" {...field} />
+                          <Input data-testid="input-unit" placeholder="Golani, Nahal, etc." {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
+
                   <FormField
                     control={form.control}
-                    name="email"
+                    name="topics"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email or WhatsApp Number</FormLabel>
+                        <FormLabel>What would you like to learn?</FormLabel>
                         <FormControl>
-                          <Input placeholder="Contact method" {...field} />
+                          <TopicsMultiSelect
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="Select topics..."
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Choose one or more — we'll match you with someone who shares your interests.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="availability"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Availability & Format</FormLabel>
+                        <FormControl>
+                          <Input data-testid="input-availability" placeholder="e.g. Weekends only, WhatsApp voice notes, Video calls" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Let us know how and when works best for you, even if it's irregular.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="message"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Additional Notes (Optional)</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            data-testid="textarea-message"
+                            placeholder="Anything else we should know?"
+                            className="resize-none min-h-[100px]"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                </div>
 
-                <FormField
-                  control={form.control}
-                  name="unit"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Unit (Optional)</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Golani, Nahal, etc." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="topicsString"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>What would you like to learn?</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Parsha, Halacha, Emunah, Gemara" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="availability"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Availability & Format</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. Weekends only, WhatsApp voice notes, Video calls" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        Let us know how and when works best for you, even if it's irregular.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="message"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Additional Notes (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Anything else we should know?" 
-                          className="resize-none min-h-[100px]"
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" className="w-full h-14 text-lg font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg" disabled={createChayalim.isPending}>
-                  {createChayalim.isPending ? "Submitting..." : "Submit Request"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-      </motion.div>
+                  <Button data-testid="button-submit" type="submit" className="w-full h-14 text-lg font-medium shadow-lg" disabled={createChayalim.isPending}>
+                    {createChayalim.isPending ? "Submitting..." : "Submit Request"}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
     </div>
   );
 }

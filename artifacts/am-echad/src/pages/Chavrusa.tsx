@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TopicsMultiSelect } from "@/components/ui/topics-multi-select";
 import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
@@ -26,7 +27,7 @@ const formSchema = z.object({
   email: z.string().email("Invalid email address"),
   location: z.string().min(2, "Location is required"),
   tradition: z.string().min(1, "Please select a tradition"),
-  topicsString: z.string().min(2, "Please specify topics of interest"),
+  topics: z.array(z.string()).min(1, "Please select at least one topic"),
   availability: z.string().min(2, "Please specify your availability"),
   message: z.string().optional(),
 });
@@ -43,22 +44,20 @@ export default function Chavrusa() {
       email: "",
       location: "",
       tradition: "",
-      topicsString: "",
+      topics: [],
       availability: "",
       message: "",
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const topics = values.topicsString.split(",").map(t => t.trim()).filter(Boolean);
-    
     createChavrusa.mutate({
       data: {
         name: values.name,
         email: values.email,
         location: values.location,
         tradition: values.tradition,
-        topics,
+        topics: values.topics,
         availability: values.availability,
         message: values.message,
       }
@@ -66,7 +65,7 @@ export default function Chavrusa() {
       onSuccess: () => {
         setIsSuccess(true);
       },
-      onError: (error) => {
+      onError: () => {
         toast({
           title: "Submission failed",
           description: "An error occurred. Please try again.",
@@ -100,159 +99,176 @@ export default function Chavrusa() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] py-12 px-4 flex justify-center bg-background">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-2xl w-full"
-      >
-        <div className="text-center mb-10">
-          <Book className="w-12 h-12 mx-auto text-primary mb-4 opacity-80" />
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">Find a Chavrusa</h1>
-          <p className="text-lg text-muted-foreground">
-            Connect with a study partner to learn together. Whether you are looking to study Parsha, Gemara, or Halacha, we will find a match that fits your background and schedule.
+    <div className="min-h-screen bg-background">
+      {/* Hero */}
+      <div className="bg-[#1a4731] text-white">
+        <div className="max-w-2xl mx-auto px-6 py-12 text-center">
+          <p className="text-[#c9a84c] text-xs font-semibold tracking-[0.2em] uppercase mb-3">
+            For Everyone
+          </p>
+          <h1 className="font-serif text-4xl font-semibold mb-3">Find a Chavrusa</h1>
+          <p className="text-[#a8c5a0] text-base leading-relaxed">
+            Whether you're in New York, London, Melbourne, or anywhere in between — register here and we'll match you with a Torah study partner. No prior experience needed.
           </p>
         </div>
+      </div>
 
-        <Card className="bg-card border-border shadow-sm">
-          <CardHeader>
-            <CardTitle>Your Details</CardTitle>
-            <CardDescription>Tell us a bit about yourself so we can make a great match.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Full Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Avraham ben Sarah" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email</FormLabel>
-                        <FormControl>
-                          <Input type="email" placeholder="you@example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <FormField
-                    control={form.control}
-                    name="location"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Location</FormLabel>
-                        <FormControl>
-                          <Input placeholder="City, Country" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="tradition"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Tradition / Background</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+      <div className="py-12 px-4 flex justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="max-w-2xl w-full"
+        >
+          <Card className="bg-card border-border shadow-sm">
+            <CardHeader>
+              <div className="flex items-center gap-3 mb-1">
+                <Book className="w-5 h-5 text-primary" />
+                <CardTitle>Register as a Chavrusa Partner</CardTitle>
+              </div>
+              <CardDescription>Tell us a bit about yourself so we can make a great match.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Full Name</FormLabel>
                           <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select tradition" />
-                            </SelectTrigger>
+                            <Input data-testid="input-name" placeholder="Avraham ben Sarah" {...field} />
                           </FormControl>
-                          <SelectContent>
-                            <SelectItem value="ashkenazi">Ashkenazi</SelectItem>
-                            <SelectItem value="sephardi">Sephardi</SelectItem>
-                            <SelectItem value="chassidic">Chassidic</SelectItem>
-                            <SelectItem value="dati-leumi">Dati Leumi</SelectItem>
-                            <SelectItem value="chareidi">Chareidi</SelectItem>
-                            <SelectItem value="other">Other / Mixed</SelectItem>
-                          </SelectContent>
-                        </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email</FormLabel>
+                          <FormControl>
+                            <Input data-testid="input-email" type="email" placeholder="you@example.com" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="location"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Location</FormLabel>
+                          <FormControl>
+                            <Input data-testid="input-location" placeholder="City, Country" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="tradition"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Tradition / Background</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-tradition">
+                                <SelectValue placeholder="Select tradition" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="ashkenazi">Ashkenazi</SelectItem>
+                              <SelectItem value="sephardi">Sephardi</SelectItem>
+                              <SelectItem value="chassidic">Chassidic</SelectItem>
+                              <SelectItem value="dati-leumi">Dati Leumi</SelectItem>
+                              <SelectItem value="chareidi">Chareidi</SelectItem>
+                              <SelectItem value="modern-orthodox">Modern Orthodox</SelectItem>
+                              <SelectItem value="traditional">Traditional</SelectItem>
+                              <SelectItem value="other">Other / Mixed</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="topics"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Topics of Interest</FormLabel>
+                        <FormControl>
+                          <TopicsMultiSelect
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="Select topics you'd like to study..."
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Select all topics you're interested in — we'll use this to find the best match.
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                </div>
 
-                <FormField
-                  control={form.control}
-                  name="topicsString"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Topics of Interest</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Gemara, Halacha, Parsha, Mussar (comma separated)" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        List the areas of Torah you are most interested in studying.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    control={form.control}
+                    name="availability"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Availability</FormLabel>
+                        <FormControl>
+                          <Input data-testid="input-availability" placeholder="e.g. Sunday evenings, Weekday mornings (EST)" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Please include your timezone.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="availability"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Availability</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. Sunday evenings, Weekday mornings (EST)" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        Please include your timezone.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    control={form.control}
+                    name="message"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Additional Comments (Optional)</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            data-testid="textarea-message"
+                            placeholder="Any specific requests, language preferences, or goals?"
+                            className="resize-none min-h-[100px]"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="message"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Additional Comments (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Any specific requests, language preferences, or goals?" 
-                          className="resize-none min-h-[100px]"
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <Button type="submit" className="w-full h-12 text-base font-medium" disabled={createChavrusa.isPending}>
-                  {createChavrusa.isPending ? "Submitting..." : "Request Chavrusa"}
-                </Button>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-      </motion.div>
+                  <Button data-testid="button-submit" type="submit" className="w-full h-12 text-base font-medium" disabled={createChavrusa.isPending}>
+                    {createChavrusa.isPending ? "Submitting..." : "Register for Chavrusa"}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
     </div>
   );
 }
